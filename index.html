@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sirros - Sistema de Gestão de Energia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #1a2332;
+            --bg-secondary: #0f1823;
+            --bg-card: #243447;
+            --text-primary: #ffffff;
+            --text-secondary: #8b9cb6;
+            --accent-blue: #2196F3;
+            --accent-green: #4CAF50;
+            --accent-turquoise: #00BCD4;
+            --accent-orange: #FF9800;
+            --accent-red: #f44336;
+            --border-color: #2a3f56;
+            --hover-bg: #2a3f56;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo svg {
+            width: 100px;
+            height: 30px;
+        }
+
+        .nav-section {
+            padding: 20px 0;
+        }
+
+        .nav-title {
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 0 20px 10px;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--hover-bg);
+            border-left-color: var(--accent-turquoise);
+        }
+
+        .nav-item.active {
+            background: var(--hover-bg);
+            border-left-color: var(--accent-turquoise);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-change.positive {
+            color: var(--accent-green);
+        }
+
+        .stat-change.negative {
+            color: #f44336;
+        }
+
+        /* Units Grid */
+        .units-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .unit-card {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .unit-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            border-color: var(--accent-turquoise);
+        }
+
+        .unit-card.alert {
+            border-color: var(--accent-orange);
+            animation: alertPulse 2s infinite;
+        }
+
+        @keyframes alertPulse {
+            0% { border-color: var(--accent-orange); }
+            50% { border-color: var(--accent-red); }
+            100% { border-color: var(--accent-orange); }
+        }
+
+        .unit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .unit-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .unit-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        .unit-status.warning {
+            background: var(--accent-orange);
+        }
+
+        .unit-status.critical {
+            background: var(--accent-red);
+        }
+
+        .unit-metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .unit-metric-label {
+            color: var(--text-secondary);
+        }
+
+        .unit-metric-value {
+            font-weight: 500;
+        }
+
+        .unit-consumption-bar {
+            height: 4px;
+            background: var(--bg-secondary);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .unit-consumption-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-turquoise), var(--accent-blue));
+            transition: width 0.5s ease;
+        }
+
+        /* Progress Steps */
+        .progress-container {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 0;
+        }
+
+        .progress-line-active {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            height: 2px;
+            background: var(--accent-turquoise);
+            z-index: 1;
+            transition: width 0.5s ease;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+            background: var(--bg-card);
+            padding: 0 10px;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-circle {
+            background: var(--accent-turquoise);
+            border-color: var(--accent-turquoise);
+        }
+
+        .step.completed .step-circle {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .step.active .step-label {
+            color: var(--text-primary);
+        }
+
+        /* Action Button */
+        .btn-primary {
+            background: var(--accent-turquoise);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #00ACC1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--hover-bg);
+            border-color: var(--accent-turquoise);
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-filters {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-select {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .search-input {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--hover-bg);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--accent-green);
+        }
+
+        .badge-warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #FF9800;
+        }
+
+        .badge-error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .chart-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chart-option {
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .chart-option.active {
+            background: var(--accent-turquoise);
+            border-color: var(--accent-turquoise);
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+
+        /* Forecast Cards */
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .forecast-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .forecast-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .forecast-value {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .forecast-accuracy {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .accuracy-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .accuracy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-turquoise), var(--accent-green));
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 300;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-green);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 2000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 15px 0;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-turquoise);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--accent-turquoise);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Section Display */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Unit Tab Content */
+        .unit-tab-content {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            
+            .nav-item span {
+                display: none;
+            }
+            
+            .nav-title {
+                display: none;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .units-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <svg viewBox="0 0 100 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="10" y="20" fill="white" font-size="20" font-weight="300">sirros</text>
+                </svg>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">GESTÃO DE ENERGIA</div>
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                    </svg>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="showSection('faturas')">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                        <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 100 4h2a2 2 0 100-4h-.5a1 1 0 000-2H14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"></path>
+                    </svg>
+                    <span>Faturas</span>
+                </div>
+                <div class="nav-item" onclick="showSection('previsao')">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path>
+                    </svg>
+                    <span>Previsões</span>
+                </div>
+                <div class="nav-item" onclick="showSection('unidades')">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path>
+                    </svg>
+                    <span>Unidades</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">RELATÓRIOS</div>
+                <div class="nav-item" onclick="showSection('historico')">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>Histórico</span>
+                </div>
+                <div class="nav-item" onclick="generateReport()">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>Exportar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <div class="breadcrumb">
+                        <span>Gestão de Energia</span>
+                        <span>/</span>
+                        <span id="currentPage">Dashboard</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        <span>Sistema Online</span>
+                    </div>
+                    <button class="btn-primary" onclick="startDemo()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                        </svg>
+                        Iniciar Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content" id="contentArea">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section active">
+                    <h1 class="page-title">Sistema de Gestão de Energia - Gás Natural</h1>
+                    
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Consumo Total Gás (m³/dia)</div>
+                            <div class="stat-value" id="consumoTotalGas">0</div>
+                            <div class="stat-change positive">
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Otimizado em 8%</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Unidades Ativas</div>
+                            <div class="stat-value"><span id="unidadesAtivas">12</span>/12</div>
+                            <div class="stat-change positive">
+                                <span>100% Operacional</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Economia Mensal</div>
+                            <div class="stat-value">R$ <span id="economiaValor">0</span></div>
+                            <div class="stat-change positive">
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Meta superada</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Alertas Ativos</div>
+                            <div class="stat-value" id="alertasAtivos">0</div>
+                            <div class="stat-change">
+                                <span id="alertStatus">Sistema Normal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Units Real-time Monitoring -->
+                    <h2 style="font-size: 20px; margin-bottom: 20px; font-weight: 300;">Monitoramento em Tempo Real - 12 Unidades</h2>
+                    <div class="units-grid" id="unitsGrid">
+                        <!-- Units will be dynamically generated -->
+                    </div>
+
+                    <!-- Progress Steps -->
+                    <div class="progress-container">
+                        <div class="progress-steps">
+                            <div class="progress-line"></div>
+                            <div class="progress-line-active" id="progressLine" style="width: 0%;"></div>
+                            
+                            <div class="step" id="step1">
+                                <div class="step-circle">1</div>
+                                <div class="step-label">Coleta<br>Automática</div>
+                            </div>
+                            <div class="step" id="step2">
+                                <div class="step-circle">2</div>
+                                <div class="step-label">Leitura e<br>Organização</div>
+                            </div>
+                            <div class="step" id="step3">
+                                <div class="step-circle">3</div>
+                                <div class="step-label">Armazenamento<br>Seguro</div>
+                            </div>
+                            <div class="step" id="step4">
+                                <div class="step-circle">4</div>
+                                <div class="step-label">Inteligência e<br>Previsões</div>
+                            </div>
+                            <div class="step" id="step5">
+                                <div class="step-circle">5</div>
+                                <div class="step-label">Visualização e<br>Alertas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div class="chart-title">Consumo Consolidado de Gás Natural - 12 Unidades</div>
+                            <div class="chart-options">
+                                <div class="chart-option active">Tempo Real</div>
+                                <div class="chart-option">24 Horas</div>
+                                <div class="chart-option">7 Dias</div>
+                            </div>
+                        </div>
+                        <canvas id="consumoChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Faturas Section -->
+                <div id="faturas-section" class="section">
+                    <h1 class="page-title">Gestão de Faturas de Gás Natural</h1>
+
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab('pendentes')">Pendentes (3)</div>
+                        <div class="tab" onclick="switchTab('processadas')">Processadas (45)</div>
+                        <div class="tab" onclick="switchTab('anomalias')">Anomalias (2)</div>
+                    </div>
+
+                    <!-- Faturas Table -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Faturas de Gás Natural</h3>
+                            <div class="table-filters">
+                                <select class="filter-select">
+                                    <option>Todas Unidades</option>
+                                    <option>Unidade 01</option>
+                                    <option>Unidade 02</option>
+                                    <option>Unidade 03</option>
+                                </select>
+                                <select class="filter-select">
+                                    <option>Último Mês</option>
+                                    <option>Últimos 3 Meses</option>
+                                    <option>Últimos 6 Meses</option>
+                                    <option>Último Ano</option>
+                                </select>
+                                <input type="text" class="search-input" placeholder="Buscar...">
+                                <button class="btn-primary" onclick="showModal()">
+                                    <span>+</span>
+                                    Nova Fatura
+                                </button>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Unidade</th>
+                                    <th>Período</th>
+                                    <th>Consumo (m³)</th>
+                                    <th>Valor (R$)</th>
+                                    <th>Vencimento</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="faturasTable">
+                                <!-- Faturas will be dynamically generated -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Processado</div>
+                            <div class="stat-value">R$ 485.320</div>
+                            <div class="stat-change">Mês Atual</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Consumo Médio</div>
+                            <div class="stat-value">45.250 m³</div>
+                            <div class="stat-change">Por Unidade/Mês</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Próximo Vencimento</div>
+                            <div class="stat-value">5 dias</div>
+                            <div class="stat-change">R$ 42.180,00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Taxa de Automação</div>
+                            <div class="stat-value">98.5%</div>
+                            <div class="stat-change positive">Excelente</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Previsões Section -->
+                <div id="previsao-section" class="section">
+                    <h1 class="page-title">Previsões de Consumo - Inteligência Artificial</h1>
+
+                    <!-- Model Selection -->
+                    <div style="margin-bottom: 30px;">
+                        <label style="margin-right: 20px;">Modelo de Previsão:</label>
+                        <button class="btn-secondary" onclick="selectModel('arima')">ARIMA</button>
+                        <button class="btn-secondary" onclick="selectModel('lstm')" style="margin-left: 10px;">LSTM</button>
+                        <button class="btn-primary" onclick="selectModel('prophet')" style="margin-left: 10px;">Prophet (Recomendado)</button>
+                    </div>
+
+                    <!-- Forecast Cards -->
+                    <div class="forecast-grid">
+                        <div class="forecast-card">
+                            <div class="forecast-title">Previsão 24 Horas</div>
+                            <div class="forecast-value"><span id="prev24h">542.800</span> m³</div>
+                            <div class="stat-change positive">
+                                <span>-3% vs. média histórica</span>
+                            </div>
+                            <div class="forecast-accuracy">
+                                <span style="font-size: 12px;">Precisão:</span>
+                                <div class="accuracy-bar">
+                                    <div class="accuracy-fill" style="width: 96%;"></div>
+                                </div>
+                                <span style="font-size: 12px;">96%</span>
+                            </div>
+                        </div>
+                        <div class="forecast-card">
+                            <div class="forecast-title">Previsão 7 Dias</div>
+                            <div class="forecast-value"><span id="prev7d">3.799</span> mil m³</div>
+                            <div class="stat-change">
+                                <span>Dentro do esperado</span>
+                            </div>
+                            <div class="forecast-accuracy">
+                                <span style="font-size: 12px;">Precisão:</span>
+                                <div class="accuracy-bar">
+                                    <div class="accuracy-fill" style="width: 94%;"></div>
+                                </div>
+                                <span style="font-size: 12px;">94%</span>
+                            </div>
+                        </div>
+                        <div class="forecast-card">
+                            <div class="forecast-title">Previsão 30 Dias</div>
+                            <div class="forecast-value"><span id="prev30d">16.284</span> mil m³</div>
+                            <div class="stat-change positive">
+                                <span>Otimização disponível</span>
+                            </div>
+                            <div class="forecast-accuracy">
+                                <span style="font-size: 12px;">Precisão:</span>
+                                <div class="accuracy-bar">
+                                    <div class="accuracy-fill" style="width: 91%;"></div>
+                                </div>
+                                <span style="font-size: 12px;">91%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Forecast Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div class="chart-title">Previsão de Consumo por Unidade</div>
+                            <div class="chart-options">
+                                <div class="chart-option active">Consolidado</div>
+                                <div class="chart-option">Por Unidade</div>
+                            </div>
+                        </div>
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Recomendações Baseadas em IA</h3>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Prioridade</th>
+                                    <th>Unidade</th>
+                                    <th>Recomendação</th>
+                                    <th>Economia Potencial</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge badge-error">ALTA</span></td>
+                                    <td>Unidade 03</td>
+                                    <td>Consumo 15% acima do previsto - verificar vazamentos</td>
+                                    <td>R$ 8.200/mês</td>
+                                    <td><button class="btn-primary">Investigar</button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-warning">MÉDIA</span></td>
+                                    <td>Unidade 07</td>
+                                    <td>Otimizar horário de produção para tarifa reduzida</td>
+                                    <td>R$ 4.500/mês</td>
+                                    <td><button class="btn-secondary">Analisar</button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-success">BAIXA</span></td>
+                                    <td>Unidade 11</td>
+                                    <td>Ajustar contrato de fornecimento - volume subutilizado</td>
+                                    <td>R$ 2.100/mês</td>
+                                    <td><button class="btn-secondary">Agendar</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Unidades Section EXPANDIDA -->
+                <div id="unidades-section" class="section">
+                    <h1 class="page-title">Detalhamento por Unidade</h1>
+                    
+                    <!-- Unit Selector -->
+                    <div style="margin-bottom: 30px;">
+                        <select class="filter-select" id="unitSelector" onchange="loadUnitDetails()" style="width: 300px; padding: 12px;">
+                            <option value="all">Todas as Unidades - Visão Comparativa</option>
+                            <option value="1">Unidade 01 - Produção A</option>
+                            <option value="2">Unidade 02 - Produção B</option>
+                            <option value="3">Unidade 03 - Caldeiras</option>
+                            <option value="4">Unidade 04 - Compressores</option>
+                            <option value="5">Unidade 05 - Geradores</option>
+                            <option value="6">Unidade 06 - Produção C</option>
+                            <option value="7">Unidade 07 - Fornos</option>
+                            <option value="8">Unidade 08 - Secadores</option>
+                            <option value="9">Unidade 09 - Produção D</option>
+                            <option value="10">Unidade 10 - Aquecedores</option>
+                            <option value="11">Unidade 11 - Turbinas</option>
+                            <option value="12">Unidade 12 - Backup</option>
+                        </select>
+                        <button class="btn-primary" style="margin-left: 10px;" onclick="exportUnitReport()">
+                            Exportar Relatório
+                        </button>
+                        <button class="btn-secondary" style="margin-left: 10px;" onclick="scheduleMaintenanceModal()">
+                            Agendar Manutenção
+                        </button>
+                    </div>
+
+                    <!-- Comparative View (shown when "all" is selected) -->
+                    <div id="comparativeView" style="display: block;">
+                        <!-- Performance Ranking -->
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <div class="chart-title">Ranking de Eficiência - 12 Unidades</div>
+                                <div class="chart-options">
+                                    <div class="chart-option active">Eficiência</div>
+                                    <div class="chart-option">Consumo</div>
+                                    <div class="chart-option">Custo</div>
+                                </div>
+                            </div>
+                            <canvas id="rankingChart"></canvas>
+                        </div>
+
+                        <!-- Units Comparison Grid -->
+                        <div class="units-grid" id="detailedUnitsGrid" style="margin-top: 30px;">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Individual Unit View (hidden by default) -->
+                    <div id="individualUnitView" style="display: none;">
+                        <!-- Unit Header Info -->
+                        <div style="background: var(--bg-card); padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h2 id="unitTitle" style="font-size: 24px; margin-bottom: 10px;">Unidade 01 - Produção A</h2>
+                                    <div style="display: flex; gap: 30px;">
+                                        <div>
+                                            <span style="color: var(--text-secondary);">Status:</span>
+                                            <span class="badge badge-success" id="unitStatus">OPERACIONAL</span>
+                                        </div>
+                                        <div>
+                                            <span style="color: var(--text-secondary);">Última Manutenção:</span>
+                                            <span id="lastMaintenance">15/01/2024</span>
+                                        </div>
+                                        <div>
+                                            <span style="color: var(--text-secondary);">Próxima Manutenção:</span>
+                                            <span id="nextMaintenance">15/04/2024</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 36px; font-weight: 300;" id="unitEfficiency">92%</div>
+                                    <div style="color: var(--text-secondary); font-size: 12px;">EFICIÊNCIA</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Metrics -->
+                        <div class="stats-grid" style="margin-bottom: 30px;">
+                            <div class="stat-card">
+                                <div class="stat-label">Consumo Atual</div>
+                                <div class="stat-value"><span id="currentConsumption">4.280</span> m³/h</div>
+                                <div class="stat-change positive">
+                                    <span>-5% vs média</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Pressão</div>
+                                <div class="stat-value"><span id="currentPressure">52</span> bar</div>
+                                <div class="stat-change">
+                                    <span>Normal</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Temperatura</div>
+                                <div class="stat-value"><span id="currentTemp">165</span>°C</div>
+                                <div class="stat-change">
+                                    <span>Estável</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Vazão</div>
+                                <div class="stat-value"><span id="currentFlow">285</span> m³/h</div>
+                                <div class="stat-change positive">
+                                    <span>Otimizada</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabs for different views -->
+                        <div class="tabs">
+                            <div class="tab active" onclick="switchUnitTab('historical')">Histórico 30 Dias</div>
+                            <div class="tab" onclick="switchUnitTab('deviations')">Análise de Desvios</div>
+                            <div class="tab" onclick="switchUnitTab('forecast')">Previsão Específica</div>
+                            <div class="tab" onclick="switchUnitTab('alerts')">Alertas e Eventos</div>
+                        </div>
+
+                        <!-- Tab Contents -->
+                        <div id="historical-tab" class="unit-tab-content" style="display: block;">
+                            <div class="chart-container">
+                                <div class="chart-header">
+                                    <div class="chart-title">Consumo Histórico - Últimos 30 Dias</div>
+                                    <div class="chart-options">
+                                        <div class="chart-option active">Diário</div>
+                                        <div class="chart-option">Horário</div>
+                                        <div class="chart-option">Semanal</div>
+                                    </div>
+                                </div>
+                                <canvas id="unitHistoricalChart"></canvas>
+                            </div>
+
+                            <!-- Statistics Summary -->
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px;">
+                                <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <div style="color: var(--text-secondary); font-size: 12px;">Consumo Total Mês</div>
+                                    <div style="font-size: 20px; margin-top: 5px;">128.400 m³</div>
+                                </div>
+                                <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <div style="color: var(--text-secondary); font-size: 12px;">Média Diária</div>
+                                    <div style="font-size: 20px; margin-top: 5px;">4.280 m³</div>
+                                </div>
+                                <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <div style="color: var(--text-secondary); font-size: 12px;">Pico Máximo</div>
+                                    <div style="font-size: 20px; margin-top: 5px;">5.890 m³</div>
+                                </div>
+                                <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <div style="color: var(--text-secondary); font-size: 12px;">Economia vs Meta</div>
+                                    <div style="font-size: 20px; margin-top: 5px; color: var(--accent-green);">+12%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="deviations-tab" class="unit-tab-content">
+                            <div class="chart-container">
+                                <div class="chart-header">
+                                    <div class="chart-title">Análise de Desvios e Anomalias</div>
+                                </div>
+                                <canvas id="unitDeviationChart"></canvas>
+                            </div>
+
+                            <!-- Detected Anomalies -->
+                            <div class="table-container" style="margin-top: 20px;">
+                                <div class="table-header">
+                                    <h3>Anomalias Detectadas</h3>
+                                </div>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Data/Hora</th>
+                                            <th>Tipo</th>
+                                            <th>Severidade</th>
+                                            <th>Descrição</th>
+                                            <th>Ação Tomada</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>28/01 14:30</td>
+                                            <td>Pico de Consumo</td>
+                                            <td><span class="badge badge-warning">MÉDIA</span></td>
+                                            <td>Consumo 25% acima da média</td>
+                                            <td>Ajuste automático de pressão</td>
+                                        </tr>
+                                        <tr>
+                                            <td>25/01 08:15</td>
+                                            <td>Variação de Pressão</td>
+                                            <td><span class="badge badge-success">BAIXA</span></td>
+                                            <td>Oscilação de 5 bar detectada</td>
+                                            <td>Monitoramento contínuo</td>
+                                        </tr>
+                                        <tr>
+                                            <td>22/01 19:45</td>
+                                            <td>Eficiência Reduzida</td>
+                                            <td><span class="badge badge-error">ALTA</span></td>
+                                            <td>Queda de 15% na eficiência</td>
+                                            <td>Manutenção preventiva agendada</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="forecast-tab" class="unit-tab-content">
+                            <div class="forecast-grid">
+                                <div class="forecast-card">
+                                    <div class="forecast-title">Previsão 24 Horas</div>
+                                    <div class="forecast-value">4.320 m³</div>
+                                    <div class="stat-change positive">
+                                        <span>Dentro do esperado</span>
+                                    </div>
+                                    <div class="forecast-accuracy">
+                                        <span style="font-size: 12px;">Confiança:</span>
+                                        <div class="accuracy-bar">
+                                            <div class="accuracy-fill" style="width: 95%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px;">95%</span>
+                                    </div>
+                                </div>
+                                <div class="forecast-card">
+                                    <div class="forecast-title">Estimativa de Custo Mensal</div>
+                                    <div class="forecast-value">R$ 38.450</div>
+                                    <div class="stat-change positive">
+                                        <span>-8% vs mês anterior</span>
+                                    </div>
+                                </div>
+                                <div class="forecast-card">
+                                    <div class="forecast-title">Otimização Disponível</div>
+                                    <div class="forecast-value">320 m³/mês</div>
+                                    <div class="stat-change">
+                                        <span>Economia potencial: R$ 2.720</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="chart-container" style="margin-top: 20px;">
+                                <div class="chart-header">
+                                    <div class="chart-title">Projeção de Consumo - Próximos 7 Dias</div>
+                                </div>
+                                <canvas id="unitForecastChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="alerts-tab" class="unit-tab-content">
+                            <div class="table-container">
+                                <div class="table-header">
+                                    <h3>Histórico de Alertas e Eventos</h3>
+                                    <div class="table-filters">
+                                        <select class="filter-select">
+                                            <option>Todos os Tipos</option>
+                                            <option>Manutenção</option>
+                                            <option>Anomalia</option>
+                                            <option>Sistema</option>
+                                        </select>
+                                        <input type="text" class="search-input" placeholder="Buscar evento...">
+                                    </div>
+                                </div>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Data/Hora</th>
+                                            <th>Tipo</th>
+                                            <th>Descrição</th>
+                                            <th>Duração</th>
+                                            <th>Impacto</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>30/01 10:15</td>
+                                            <td>Manutenção</td>
+                                            <td>Limpeza de filtros</td>
+                                            <td>2h 30min</td>
+                                            <td>Baixo</td>
+                                            <td><span class="badge badge-success">Concluído</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>28/01 14:30</td>
+                                            <td>Anomalia</td>
+                                            <td>Pico de consumo detectado</td>
+                                            <td>45min</td>
+                                            <td>Médio</td>
+                                            <td><span class="badge badge-success">Resolvido</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>25/01 08:00</td>
+                                            <td>Sistema</td>
+                                            <td>Atualização de firmware</td>
+                                            <td>15min</td>
+                                            <td>Nenhum</td>
+                                            <td><span class="badge badge-success">Concluído</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>22/01 19:45</td>
+                                            <td>Anomalia</td>
+                                            <td>Queda de eficiência</td>
+                                            <td>Em análise</td>
+                                            <td>Alto</td>
+                                            <td><span class="badge badge-warning">Monitorando</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>20/01 06:00</td>
+                                            <td>Manutenção</td>
+                                            <td>Inspeção preventiva</td>
+                                            <td>1h</td>
+                                            <td>Baixo</td>
+                                            <td><span class="badge badge-success">Concluído</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div style="margin-top: 30px; padding: 20px; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border-color);">
+                                <h3 style="margin-bottom: 15px;">Ações Rápidas</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn-primary">Solicitar Manutenção</button>
+                                    <button class="btn-secondary">Gerar Relatório de Eventos</button>
+                                    <button class="btn-secondary">Configurar Alertas</button>
+                                    <button class="btn-secondary">Histórico Completo</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Upload de Fatura</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Selecione o arquivo da fatura para processamento automático:</p>
+                <br>
+                <select class="filter-select" style="width: 100%; margin-bottom: 15px;">
+                    <option>Selecione a Unidade</option>
+                    <option>Unidade 01 - Produção A</option>
+                    <option>Unidade 02 - Produção B</option>
+                    <option>Unidade 03 - Caldeiras</option>
+                </select>
+                <input type="file" accept=".pdf,.xml" style="margin-bottom: 20px;">
+                <br>
+                <button class="btn-primary" onclick="processUpload()">
+                    Processar Fatura
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <span id="notificationText">Notificação</span>
+    </div>
+
+    <script>
+        // Initialize variables
+        let demoInterval;
+        let currentStep = 0;
+        let unitsData = [];
+        let realTimeInterval;
+
+        // Initialize 12 units data
+        function initializeUnits() {
+            const unitNames = [
+                'Unidade 01 - Produção A', 'Unidade 02 - Produção B', 'Unidade 03 - Caldeiras',
+                'Unidade 04 - Compressores', 'Unidade 05 - Geradores', 'Unidade 06 - Produção C',
+                'Unidade 07 - Fornos', 'Unidade 08 - Secadores', 'Unidade 09 - Produção D',
+                'Unidade 10 - Aquecedores', 'Unidade 11 - Turbinas', 'Unidade 12 - Backup'
+            ];
+
+            for (let i = 0; i < 12; i++) {
+                unitsData.push({
+                    id: i + 1,
+                    name: unitNames[i],
+                    consumption: Math.floor(Math.random() * 5000) + 3000,
+                    pressure: Math.floor(Math.random() * 20) + 40,
+                    temperature: Math.floor(Math.random() * 30) + 150,
+                    flow: Math.floor(Math.random() * 100) + 200,
+                    status: Math.random() > 0.9 ? 'warning' : 'normal',
+                    efficiency: Math.floor(Math.random() * 15) + 85
+                });
+            }
+            renderUnits();
+        }
+
+        // Render units grid
+        function renderUnits() {
+            const grid = document.getElementById('unitsGrid');
+            grid.innerHTML = '';
+            
+            let totalConsumption = 0;
+            let alertCount = 0;
+
+            unitsData.forEach(unit => {
+                totalConsumption += unit.consumption;
+                if (unit.status === 'warning') alertCount++;
+
+                const unitCard = document.createElement('div');
+                unitCard.className = `unit-card ${unit.status === 'warning' ? 'alert' : ''}`;
+                unitCard.innerHTML = `
+                    <div class="unit-header">
+                        <div class="unit-name">${unit.name}</div>
+                        <div class="unit-status ${unit.status === 'warning' ? 'warning' : ''}"></div>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Consumo:</span>
+                        <span class="unit-metric-value">${unit.consumption.toLocaleString('pt-BR')} m³/h</span>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Pressão:</span>
+                        <span class="unit-metric-value">${unit.pressure} bar</span>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Eficiência:</span>
+                        <span class="unit-metric-value">${unit.efficiency}%</span>
+                    </div>
+                    <div class="unit-consumption-bar">
+                        <div class="unit-consumption-fill" style="width: ${unit.efficiency}%"></div>
+                    </div>
+                `;
+                grid.appendChild(unitCard);
+            });
+
+            // Update totals
+            document.getElementById('consumoTotalGas').textContent = totalConsumption.toLocaleString('pt-BR');
+            document.getElementById('alertasAtivos').textContent = alertCount;
+            document.getElementById('alertStatus').textContent = alertCount > 0 ? `${alertCount} unidade(s) em alerta` : 'Sistema Normal';
+        }
+
+        // Update units in real-time
+        function updateUnitsRealTime() {
+            unitsData.forEach(unit => {
+                // Simulate real-time changes
+                unit.consumption += Math.floor(Math.random() * 200) - 100;
+                unit.consumption = Math.max(2500, Math.min(8000, unit.consumption));
+                unit.pressure += (Math.random() * 2) - 1;
+                unit.pressure = Math.max(35, Math.min(65, unit.pressure));
+                unit.efficiency += Math.floor(Math.random() * 4) - 2;
+                unit.efficiency = Math.max(80, Math.min(100, unit.efficiency));
+                
+                // Random status changes
+                if (Math.random() > 0.95) {
+                    unit.status = unit.status === 'normal' ? 'warning' : 'normal';
+                }
+            });
+            renderUnits();
+        }
+
+        // Generate faturas table
+        function generateFaturasTable() {
+            const table = document.getElementById('faturasTable');
+            const faturas = [
+                { num: 'FT-2024-001', unit: 'Unidade 01', period: 'Jan/2024', consumption: '45.280', value: '38.490', due: '05/02/2024', status: 'Pago' },
+                { num: 'FT-2024-002', unit: 'Unidade 02', period: 'Jan/2024', consumption: '42.150', value: '35.828', due: '05/02/2024', status: 'Pago' },
+                { num: 'FT-2024-003', unit: 'Unidade 03', period: 'Jan/2024', consumption: '48.920', value: '41.582', due: '10/02/2024', status: 'Pendente' },
+                { num: 'FT-2024-004', unit: 'Unidade 04', period: 'Jan/2024', consumption: '39.750', value: '33.788', due: '10/02/2024', status: 'Processando' },
+                { num: 'FT-2024-005', unit: 'Unidade 05', period: 'Jan/2024', consumption: '51.200', value: '43.520', due: '15/02/2024', status: 'Pendente' }
+            ];
+
+            table.innerHTML = faturas.map(fatura => `
+                <tr>
+                    <td>${fatura.num}</td>
+                    <td>${fatura.unit}</td>
+                    <td>${fatura.period}</td>
+                    <td>${fatura.consumption}</td>
+                    <td>R$ ${fatura.value}</td>
+                    <td>${fatura.due}</td>
+                    <td>
+                        <span class="badge ${
+                            fatura.status === 'Pago' ? 'badge-success' : 
+                            fatura.status === 'Processando' ? 'badge-warning' : 
+                            'badge-error'
+                        }">${fatura.status}</span>
+                    </td>
+                    <td>
+                        <button class="btn-secondary" style="padding: 5px 10px; font-size: 12px;">Ver</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Draw main chart
+        function drawChart(canvasId = 'consumoChart') {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const hours = ['00h', '04h', '08h', '12h', '16h', '20h', '24h'];
+            const data = [320, 380, 450, 520, 580, 490, 410];
+            const forecast = [325, 385, 445, 515, 575, 495, 415];
+            
+            const maxValue = 650;
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            const barWidth = chartWidth / (data.length * 2 + 1);
+
+            // Draw axes
+            ctx.strokeStyle = '#2a3f56';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+
+            // Draw data
+            data.forEach((value, index) => {
+                const barHeight = (value / maxValue) * chartHeight;
+                const x = padding + (index * 2 + 0.5) * barWidth;
+                const y = canvas.height - padding - barHeight;
+
+                // Real consumption
+                ctx.fillStyle = '#00BCD4';
+                ctx.fillRect(x, y, barWidth * 0.8, barHeight);
+
+                // Forecast
+                const forecastHeight = (forecast[index] / maxValue) * chartHeight;
+                const forecastY = canvas.height - padding - forecastHeight;
+                ctx.fillStyle = 'rgba(76, 175, 80, 0.5)';
+                ctx.fillRect(x + barWidth, forecastY, barWidth * 0.8, forecastHeight);
+
+                // Labels
+                ctx.fillStyle = '#8b9cb6';
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(hours[index], x + barWidth, canvas.height - padding + 20);
+            });
+
+            // Legend
+            ctx.fillStyle = '#00BCD4';
+            ctx.fillRect(canvas.width - 200, 20, 15, 15);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Consumo Real', canvas.width - 180, 32);
+
+            ctx.fillStyle = 'rgba(76, 175, 80, 0.5)';
+            ctx.fillRect(canvas.width - 200, 45, 15, 15);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('Previsão IA', canvas.width - 180, 57);
+        }
+
+        // Demo Functions
+        function startDemo() {
+            if (demoInterval) {
+                clearInterval(demoInterval);
+            }
+            
+            currentStep = 0;
+            showNotification('Demonstração iniciada - Conectando às 12 unidades...');
+            
+            // Start real-time updates
+            if (!realTimeInterval) {
+                realTimeInterval = setInterval(updateUnitsRealTime, 3000);
+            }
+            
+            demoInterval = setInterval(() => {
+                if (currentStep < 5) {
+                    nextStep();
+                } else {
+                    clearInterval(demoInterval);
+                    showNotification('Sistema operando em tempo real!');
+                }
+            }, 2000);
+        }
+
+        function nextStep() {
+            currentStep++;
+            
+            // Update step visual
+            for (let i = 1; i <= 5; i++) {
+                const step = document.getElementById(`step${i}`);
+                if (i < currentStep) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (i === currentStep) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            }
+            
+            // Update progress line
+            const progressLine = document.getElementById('progressLine');
+            progressLine.style.width = `${(currentStep - 1) * 25}%`;
+            
+            // Simulate data updates
+            switch(currentStep) {
+                case 1:
+                    showNotification('Coletando dados das 12 unidades de gás natural...');
+                    break;
+                case 2:
+                    showNotification('Processando faturas com OCR e IA...');
+                    animateCounter('economiaValor', 0, 42800);
+                    break;
+                case 3:
+                    showNotification('Sincronizando com banco de dados central...');
+                    break;
+                case 4:
+                    showNotification('Executando modelos preditivos ARIMA/LSTM/Prophet...');
+                    animateCounter('prev24h', 0, 542800);
+                    animateCounter('prev7d', 0, 3799);
+                    animateCounter('prev30d', 0, 16284);
+                    break;
+                case 5:
+                    showNotification('Dashboard atualizado - Monitoramento ativo!');
+                    drawChart();
+                    break;
+            }
+        }
+
+        function animateCounter(elementId, start, end) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const duration = 1000;
+            const steps = 20;
+            const increment = (end - start) / steps;
+            let current = start;
+            let step = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                step++;
+                
+                if (step >= steps) {
+                    element.textContent = end.toLocaleString('pt-BR');
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString('pt-BR');
+                }
+            }, duration / steps);
+        }
+
+        function showNotification(text) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = text;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function showModal() {
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function processUpload() {
+            closeModal();
+            showNotification('Fatura enviada para processamento automático');
+        }
+
+        function generateReport() {
+            showNotification('Gerando relatório consolidado das 12 unidades...');
+            setTimeout(() => {
+                showNotification('Relatório exportado com sucesso!');
+            }, 2000);
+        }
+
+        function showSection(section) {
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Update sections
+            document.querySelectorAll('.section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            document.getElementById(`${section}-section`)?.classList.add('active');
+            
+            // Update breadcrumb
+            const pageNames = {
+                'dashboard': 'Dashboard',
+                'faturas': 'Faturas',
+                'previsao': 'Previsões',
+                'unidades': 'Unidades',
+                'historico': 'Histórico'
+            };
+            document.getElementById('currentPage').textContent = pageNames[section] || 'Dashboard';
+            
+            // Load section-specific content
+            if (section === 'faturas') {
+                generateFaturasTable();
+            } else if (section === 'previsao') {
+                drawChart('forecastChart');
+            } else if (section === 'unidades') {
+                loadUnitDetails();
+            }
+            
+            showNotification(`Navegando para ${pageNames[section]}`);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            showNotification(`Visualizando faturas: ${tab}`);
+            generateFaturasTable();
+        }
+
+        function selectModel(model) {
+            showNotification(`Modelo ${model.toUpperCase()} selecionado para previsão`);
+            drawChart('forecastChart');
+        }
+
+        // NOVAS FUNÇÕES PARA SEÇÃO DE UNIDADES EXPANDIDA
+
+        // Load unit details
+        function loadUnitDetails() {
+            const selector = document.getElementById('unitSelector');
+            const value = selector ? selector.value : 'all';
+            
+            const comparativeView = document.getElementById('comparativeView');
+            const individualView = document.getElementById('individualUnitView');
+            
+            if (!comparativeView || !individualView) return;
+            
+            if (value === 'all') {
+                comparativeView.style.display = 'block';
+                individualView.style.display = 'none';
+                drawRankingChart();
+                renderDetailedUnitsGrid();
+            } else {
+                comparativeView.style.display = 'none';
+                individualView.style.display = 'block';
+                loadIndividualUnit(parseInt(value));
+            }
+        }
+
+        // Draw ranking chart
+        function drawRankingChart() {
+            const canvas = document.getElementById('rankingChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 400;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Sort units by efficiency
+            const sortedUnits = [...unitsData].sort((a, b) => b.efficiency - a.efficiency);
+            
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            const barHeight = chartHeight / sortedUnits.length - 5;
+            
+            sortedUnits.forEach((unit, index) => {
+                const barWidth = (unit.efficiency / 100) * chartWidth;
+                const y = padding + index * (barHeight + 5);
+                
+                // Draw bar
+                const gradient = ctx.createLinearGradient(padding, 0, padding + barWidth, 0);
+                if (unit.efficiency >= 90) {
+                    gradient.addColorStop(0, '#4CAF50');
+                    gradient.addColorStop(1, '#00BCD4');
+                } else if (unit.efficiency >= 85) {
+                    gradient.addColorStop(0, '#FF9800');
+                    gradient.addColorStop(1, '#FFC107');
+                } else {
+                    gradient.addColorStop(0, '#f44336');
+                    gradient.addColorStop(1, '#FF9800');
+                }
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(padding, y, barWidth, barHeight);
+                
+                // Draw unit name
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(unit.name, padding + 5, y + barHeight/2 + 4);
+                
+                // Draw efficiency value
+                ctx.textAlign = 'right';
+                ctx.fillText(`${unit.efficiency}%`, padding + barWidth - 5, y + barHeight/2 + 4);
+            });
+        }
+
+        // Render detailed units grid
+        function renderDetailedUnitsGrid() {
+            const grid = document.getElementById('detailedUnitsGrid');
+            if (!grid) return;
+            
+            grid.innerHTML = unitsData.map(unit => `
+                <div class="unit-card" style="cursor: pointer;" onclick="selectUnit(${unit.id})">
+                    <div class="unit-header">
+                        <div class="unit-name">${unit.name}</div>
+                        <div class="unit-status ${unit.status === 'warning' ? 'warning' : ''}"></div>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Consumo Mensal:</span>
+                        <span class="unit-metric-value">${(unit.consumption * 24 * 30).toLocaleString('pt-BR')} m³</span>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Custo Estimado:</span>
+                        <span class="unit-metric-value">R$ ${(unit.consumption * 8.5).toLocaleString('pt-BR')}</span>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Eficiência:</span>
+                        <span class="unit-metric-value">${unit.efficiency}%</span>
+                    </div>
+                    <div class="unit-metric">
+                        <span class="unit-metric-label">Última Leitura:</span>
+                        <span class="unit-metric-value">Há 2 min</span>
+                    </div>
+                    <div class="unit-consumption-bar">
+                        <div class="unit-consumption-fill" style="width: ${unit.efficiency}%"></div>
+                    </div>
+                    <button class="btn-secondary" style="width: 100%; margin-top: 10px;" onclick="event.stopPropagation(); selectUnit(${unit.id})">
+                        Ver Detalhes
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Select individual unit
+        function selectUnit(unitId) {
+            document.getElementById('unitSelector').value = unitId.toString();
+            loadUnitDetails();
+        }
+
+        // Load individual unit data
+        function loadIndividualUnit(unitId) {
+            const unit = unitsData[unitId - 1];
+            if (!unit) return;
+            
+            // Update header info
+            document.getElementById('unitTitle').textContent = unit.name;
+            document.getElementById('unitEfficiency').textContent = `${unit.efficiency}%`;
+            document.getElementById('currentConsumption').textContent = unit.consumption.toLocaleString('pt-BR');
+            document.getElementById('currentPressure').textContent = unit.pressure;
+            document.getElementById('currentTemp').textContent = unit.temperature;
+            document.getElementById('currentFlow').textContent = unit.flow;
+            
+            // Update status
+            const statusBadge = document.getElementById('unitStatus');
+            if (unit.status === 'warning') {
+                statusBadge.className = 'badge badge-warning';
+                statusBadge.textContent = 'ALERTA';
+            } else {
+                statusBadge.className = 'badge badge-success';
+                statusBadge.textContent = 'OPERACIONAL';
+            }
+            
+            // Draw charts for the selected tab
+            const activeTab = document.querySelector('#unidades-section .tab.active');
+            if (activeTab) {
+                const tabText = activeTab.textContent;
+                if (tabText.includes('Histórico')) {
+                    drawUnitHistoricalChart();
+                } else if (tabText.includes('Desvios')) {
+                    drawUnitDeviationChart();
+                } else if (tabText.includes('Previsão')) {
+                    drawUnitForecastChart();
+                }
+            }
+        }
+
+        // Switch unit tabs
+        function switchUnitTab(tab) {
+            // Update tab UI
+            document.querySelectorAll('#unidades-section .tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Hide all tab contents
+            document.querySelectorAll('.unit-tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tab}-tab`).style.display = 'block';
+            
+            // Load appropriate chart
+            if (tab === 'historical') {
+                drawUnitHistoricalChart();
+            } else if (tab === 'deviations') {
+                drawUnitDeviationChart();
+            } else if (tab === 'forecast') {
+                drawUnitForecastChart();
+            }
+        }
+
+        // Draw unit historical chart
+        function drawUnitHistoricalChart() {
+            const canvas = document.getElementById('unitHistoricalChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Generate 30 days of data
+            const days = [];
+            const data = [];
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                days.push(`${date.getDate()}/${date.getMonth() + 1}`);
+                data.push(Math.floor(Math.random() * 1000) + 3500);
+            }
+            
+            const maxValue = Math.max(...data) + 500;
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            
+            // Draw line chart
+            ctx.strokeStyle = '#00BCD4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            data.forEach((value, index) => {
+                const x = padding + (index / (data.length - 1)) * chartWidth;
+                const y = canvas.height - padding - (value / maxValue) * chartHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // Draw axes
+            ctx.strokeStyle = '#2a3f56';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+        }
+
+        // Draw unit deviation chart
+        function drawUnitDeviationChart() {
+            const canvas = document.getElementById('unitDeviationChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Generate deviation data
+            const hours = Array.from({length: 24}, (_, i) => `${i}:00`);
+            const deviations = hours.map(() => (Math.random() - 0.5) * 30);
+            
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            const centerY = canvas.height / 2;
+            
+            // Draw center line
+            ctx.strokeStyle = '#4CAF50';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(padding, centerY);
+            ctx.lineTo(canvas.width - padding, centerY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Draw deviations
+            deviations.forEach((deviation, index) => {
+                const x = padding + (index / (deviations.length - 1)) * chartWidth;
+                const barWidth = chartWidth / deviations.length - 2;
+                const barHeight = Math.abs(deviation) * 3;
+                
+                if (deviation > 10) {
+                    ctx.fillStyle = '#f44336';
+                } else if (deviation > 5) {
+                    ctx.fillStyle = '#FF9800';
+                } else {
+                    ctx.fillStyle = '#4CAF50';
+                }
+                
+                if (deviation > 0) {
+                    ctx.fillRect(x, centerY - barHeight, barWidth, barHeight);
+                } else {
+                    ctx.fillRect(x, centerY, barWidth, barHeight);
+                }
+            });
+        }
+
+        // Draw unit forecast chart
+        function drawUnitForecastChart() {
+            const canvas = document.getElementById('unitForecastChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Generate forecast data
+            const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+            const actual = [4200, 4350, 4180];
+            const forecast = [4280, 4320, 4250, 4300, 4150, 3900, 3850];
+            
+            const allData = [...actual, ...forecast];
+            const maxValue = Math.max(...allData) + 500;
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+            const barWidth = chartWidth / (days.length * 2);
+            
+            // Draw historical bars
+            actual.forEach((value, index) => {
+                const x = padding + index * barWidth * 2;
+                const barHeight = (value / maxValue) * chartHeight;
+                const y = canvas.height - padding - barHeight;
+                
+                ctx.fillStyle = '#00BCD4';
+                ctx.fillRect(x, y, barWidth * 0.8, barHeight);
+            });
+            
+            // Draw forecast bars
+            forecast.forEach((value, index) => {
+                const x = padding + (index + 3) * barWidth * 2;
+                const barHeight = (value / maxValue) * chartHeight;
+                const y = canvas.height - padding - barHeight;
+                
+                ctx.fillStyle = 'rgba(76, 175, 80, 0.6)';
+                ctx.fillRect(x, y, barWidth * 0.8, barHeight);
+            });
+            
+            // Draw axes and labels
+            ctx.strokeStyle = '#2a3f56';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+            
+            // Draw day labels
+            ctx.fillStyle = '#8b9cb6';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            days.forEach((day, index) => {
+                const x = padding + index * barWidth * 2 + barWidth;
+                ctx.fillText(day, x, canvas.height - padding + 20);
+            });
+        }
+
+        // Export unit report
+        function exportUnitReport() {
+            showNotification('Gerando relatório detalhado da unidade...');
+            setTimeout(() => {
+                showNotification('Relatório exportado com sucesso!');
+            }, 2000);
+        }
+
+        // Schedule maintenance modal
+        function scheduleMaintenanceModal() {
+            showNotification('Abrindo agendamento de manutenção...');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initializeUnits();
+            drawChart();
+            
+            // Auto-update every 5 seconds
+            setInterval(() => {
+                updateUnitsRealTime();
+                // Update unit details if on that page
+                const unitsSection = document.getElementById('unidades-section');
+                if (unitsSection && unitsSection.classList.contains('active')) {
+                    loadUnitDetails();
+                }
+            }, 5000);
+            
+            // Resize chart on window resize
+            window.addEventListener('resize', () => {
+                drawChart();
+                drawChart('forecastChart');
+                if (document.getElementById('unidades-section')?.classList.contains('active')) {
+                    loadUnitDetails();
+                }
+            });
+        };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'd' && event.ctrlKey) {
+                event.preventDefault();
+                startDemo();
+            }
+        });
+    </script>
+</body>
+</html>
